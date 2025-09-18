@@ -1,76 +1,69 @@
+// In-Class Activity 04 – Drawing with Flutter | Team: Afton Goulding, Aidan Douglas
+// Submission: GitHub: https://github.com/itachiispapi/drawing
+
 import 'package:flutter/material.dart';
 import 'dart:math';
 
-void main() {
-  runApp(const ShapesDemoApp());
-}
+void main() => runApp(const EmojiApp());
 
-class ShapesDemoApp extends StatelessWidget {
-  const ShapesDemoApp({super.key});
-
+class EmojiApp extends StatelessWidget {
+  const EmojiApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Shapes Drawing Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        useMaterial3: true,
-      ),
-      home: const ShapesDemoScreen(),
+      title: 'Emoji Drawing',
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.amber),
+      home: const EmojiScreen(),
     );
   }
 }
 
-class ShapesDemoScreen extends StatelessWidget {
-  const ShapesDemoScreen({super.key});
+enum EmojiKind { party, heart, smiley }
+
+class EmojiScreen extends StatefulWidget {
+  const EmojiScreen({super.key});
+  @override
+  State<EmojiScreen> createState() => _EmojiScreenState();
+}
+
+class _EmojiScreenState extends State<EmojiScreen> {
+  EmojiKind _kind = EmojiKind.party;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Shapes Drawing Demo'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+      appBar: AppBar(title: const Text('Emoji Drawing')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Task 1: Basic Shapes',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            Row(
+              children: [
+                const Text('Emoji:'),
+                const SizedBox(width: 12),
+                DropdownButton<EmojiKind>(
+                  value: _kind,
+                  items: const [
+                    DropdownMenuItem(value: EmojiKind.party, child: Text('Party Face')),
+                    DropdownMenuItem(value: EmojiKind.heart, child: Text('Heart')),
+                    DropdownMenuItem(value: EmojiKind.smiley, child: Text('Smiley')),
+                  ],
+                  onChanged: (v) => setState(() => _kind = v!),
+                ),
+                const Spacer(),
+                FilledButton(
+                  onPressed: () => setState(() {}),
+                  child: const Text('Redraw'),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 200,
-              child: CustomPaint(
-                painter: BasicShapesPainter(),
-                size: const Size(double.infinity, 200),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Task 2: Combined Shapes (Abstract Design)',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 300,
-              child: CustomPaint(
-                painter: CombinedShapesPainter(),
-                size: const Size(double.infinity, 300),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Task 3: Styled Shapes',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 300,
-              child: CustomPaint(
-                painter: StyledShapesPainter(),
-                size: const Size(double.infinity, 300),
+            const SizedBox(height: 12),
+            Expanded(
+              child: Center(
+                child: CustomPaint(
+                  size: const Size(360, 360),
+                  painter: EmojiPainter(_kind),
+                ),
               ),
             ),
           ],
@@ -80,224 +73,167 @@ class ShapesDemoScreen extends StatelessWidget {
   }
 }
 
-class BasicShapesPainter extends CustomPainter {
+class EmojiPainter extends CustomPainter {
+  final EmojiKind kind;
+  EmojiPainter(this.kind);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final centerX = size.width / 2;
-    final centerY = size.height / 2;
+    final c = Offset(size.width / 2, size.height / 2);
+    switch (kind) {
+      case EmojiKind.party:
+        _drawPartyFace(canvas, c);
+        break;
+      case EmojiKind.heart:
+        _drawHeart(canvas, c);
+        break;
+      case EmojiKind.smiley:
+        _drawSmiley(canvas,c);
+        break;
+    }
+  }
 
-    final squareOffset = Offset(centerX - 80, centerY);
-    final circleOffset = Offset(centerX, centerY);
-    final arcOffset = Offset(centerX + 80, centerY);
-    final rectOffset = Offset(centerX - 160, centerY);
-    final lineStart = Offset(centerX - 200, centerY - 50);
-    final lineEnd = Offset(centerX - 140, centerY + 50);
-    final ovalOffset = Offset(centerX + 160, centerY);
+  void _drawPartyFace(Canvas canvas, Offset c) {
+    final facePaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFF176), Color(0xFFFFD54F)],
+        radius: 0.9,
+      ).createShader(Rect.fromCircle(center: c, radius: 110));
+    canvas.drawCircle(c, 110, facePaint);
 
-    final squarePaint = Paint()
-      ..color = Colors.blue
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(
-      Rect.fromCenter(center: squareOffset, width: 60, height: 60),
-      squarePaint,
-    );
+    final eyePaint = Paint()..color = Colors.black87;
+    canvas.drawCircle(c + const Offset(-40, -25), 10, eyePaint);
+    canvas.drawCircle(c + const Offset(40, -25), 10, eyePaint);
 
-    final circlePaint = Paint()
-      ..color = Colors.red
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(circleOffset, 30, circlePaint);
-
-    final arcPaint = Paint()
-      ..color = Colors.green
+    final smilePaint = Paint()
+      ..color = Colors.black87
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5;
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
     canvas.drawArc(
-      Rect.fromCenter(center: arcOffset, width: 60, height: 60),
-      0,
-      2.1,
+      Rect.fromCenter(center: c + const Offset(0, 10), width: 120, height: 90),
+      pi * 0.15,
+      pi * 0.7,
       false,
-      arcPaint,
+      smilePaint,
     );
 
-    final rectPaint = Paint()
-      ..color = Colors.orange
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(
-      Rect.fromCenter(center: rectOffset, width: 80, height: 40),
-      rectPaint,
-    );
-
-    final linePaint = Paint()
-      ..color = Colors.purple
-      ..strokeWidth = 3;
-    canvas.drawLine(lineStart, lineEnd, linePaint);
-
-    final ovalPaint = Paint()
-      ..color = Colors.teal
-      ..style = PaintingStyle.fill;
-    canvas.drawOval(
-      Rect.fromCenter(center: ovalOffset, width: 80, height: 40),
-      ovalPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class CombinedShapesPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centerX = size.width / 2;
-    final centerY = size.height / 2;
-
-    final backgroundGradient = RadialGradient(
-      center: Alignment.center,
-      radius: 0.8,
-      colors: [Colors.blue.shade100, Colors.white],
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height),
-      Paint()..shader = backgroundGradient.createShader(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-      ),
-    );
-
-    final sunPaint = Paint()
-      ..color = Colors.yellow
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(centerX, centerY - 40), 40, sunPaint);
-
-    final rayPaint = Paint()
-      ..color = Colors.yellow
-      ..strokeWidth = 3;
-    for (int i = 0; i < 8; i++) {
-      final angle = i * (pi / 4);
-      final dx = cos(angle) * 60;
-      final dy = sin(angle) * 60;
-      canvas.drawLine(
-        Offset(centerX, centerY - 40),
-        Offset(centerX + dx, centerY - 40 + dy),
-        rayPaint,
-      );
-    }
-
-    final housePaint = Paint()
-      ..color = Colors.brown
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(centerX, centerY + 40), width: 80, height: 80),
-      housePaint,
-    );
-
-    final roofPaint = Paint()
-      ..color = Colors.red
-      ..style = PaintingStyle.fill;
-    final roofPath = Path()
-      ..moveTo(centerX - 60, centerY)
-      ..lineTo(centerX + 60, centerY)
-      ..lineTo(centerX, centerY - 60)
+    final hatTop = c + const Offset(0, -150);
+    final hatLeft = c + const Offset(-60, -40);
+    final hatRight = c + const Offset(60, -40);
+    final hatPath = Path()
+      ..moveTo(hatTop.dx, hatTop.dy)
+      ..lineTo(hatLeft.dx, hatLeft.dy)
+      ..lineTo(hatRight.dx, hatRight.dy)
       ..close();
-    canvas.drawPath(roofPath, roofPaint);
+    final hatPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Colors.deepPurple, Colors.pink],
+      ).createShader(Rect.fromPoints(hatTop, hatRight));
+    canvas.drawPath(hatPath, hatPaint);
 
-    final doorPaint = Paint()
-      ..color = Colors.blueGrey
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(centerX, centerY + 60), width: 30, height: 50),
-      doorPaint,
-    );
+    final stripe = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 4
+      ..style = PaintingStyle.stroke;
+    for (double t = 0.25; t < 0.9; t += 0.2) {
+      final p1 = Offset(_lerp(hatTop.dx, hatLeft.dx, t), _lerp(hatTop.dy, hatLeft.dy, t));
+      final p2 = Offset(_lerp(hatTop.dx, hatRight.dx, t), _lerp(hatTop.dy, hatRight.dy, t));
+      canvas.drawLine(p1, p2, stripe);
+    }
 
-    final windowPaint = Paint()
-      ..color = Colors.blue.shade200
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(centerX - 25, centerY + 20), width: 20, height: 20),
-      windowPaint,
-    );
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(centerX + 25, centerY + 20), width: 20, height: 20),
-      windowPaint,
-    );
+    final blowerBase = c + const Offset(50, 35);
+    final blowerPaint = Paint()
+      ..color = Colors.blueAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6;
+    final path = Path()..moveTo(blowerBase.dx, blowerBase.dy);
+    for (double a = 0; a < 2.5 * pi; a += 0.2) {
+      final r = 6 + a * 6;
+      path.lineTo(blowerBase.dx + cos(a) * r, blowerBase.dy + sin(a) * r);
+    }
+    canvas.drawPath(path, blowerPaint);
+
+    final conf = [
+      Colors.redAccent,
+      Colors.lightBlue,
+      Colors.greenAccent,
+      Colors.orange,
+      Colors.purpleAccent,
+    ];
+    final spots = [
+      c + const Offset(-150, -60),
+      c + const Offset(150, -40),
+      c + const Offset(-130, 20),
+      c + const Offset(140, 30),
+      c + const Offset(0, -100),
+      c + const Offset(110, 100),
+      c + const Offset(-110, 100),
+    ];
+    for (int i = 0; i < spots.length; i++) {
+      canvas.drawCircle(spots[i], 6, Paint()..color = conf[i % conf.length]);
+    }
   }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
+  void _drawSmiley(Canvas canvas, Offset c) {
+    final facePaint = Paint()..color = const Color(0xFFFFEB3B); 
+    canvas.drawCircle(c, 110, facePaint);
 
-class StyledShapesPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centerX = size.width / 2;
-    final centerY = size.height / 2;
+    final eyePaint = Paint()..color = Colors.black;
+    canvas.drawCircle(c + const Offset(-35, -25), 12, eyePaint);
+    canvas.drawCircle(c + const Offset(35, -25), 12, eyePaint);
 
-    final rectGradient = LinearGradient(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-      colors: [Colors.red, Colors.blue],
-    );
-    final rect = Rect.fromCenter(center: Offset(centerX, centerY - 100), width: 200, height: 60);
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = rectGradient.createShader(rect)
-        ..style = PaintingStyle.fill,
-    );
-
-    final circlePaint = Paint()
-      ..color = Colors.green
-      ..style = PaintingStyle.fill;
-    final circleBorderPaint = Paint()
+    final smilePaint = Paint()
       ..color = Colors.black
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4;
-    canvas.drawCircle(Offset(centerX - 80, centerY), 40, circlePaint);
-    canvas.drawCircle(Offset(centerX - 80, centerY), 40, circleBorderPaint);
-
-    final ovalPaint = Paint()
-      ..color = Colors.purple.withOpacity(0.5)
-      ..style = PaintingStyle.fill;
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(centerX + 80, centerY), width: 100, height: 60),
-      ovalPaint,
-    );
-
-    final dashPaint = Paint()
-      ..color = Colors.orange
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-    final path = Path();
-    double startX = centerX - 100;
-    const dashLength = 10.0;
-    const spaceLength = 5.0;
-    while (startX < centerX + 100) {
-      path.moveTo(startX, centerY + 80);
-      path.lineTo(min(startX + dashLength, centerX + 100), centerY + 80);
-      startX += dashLength + spaceLength;
-    }
-    canvas.drawPath(path, dashPaint);
-
-    final arcGradient = SweepGradient(
-      center: Alignment.centerRight,
-      startAngle: 0,
-      endAngle: pi,
-      colors: [Colors.red, Colors.yellow, Colors.green],
-    );
-    final arcRect = Rect.fromCenter(center: Offset(centerX, centerY + 100), width: 120, height: 120);
-    final arcPaint = Paint()
-      ..shader = arcGradient.createShader(arcRect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(centerX, centerY + 100), width: 100, height: 100),
-      0,
-      2.5,
+      Rect.fromCenter(center: c + const Offset(0, 20), width: 150, height: 110),
+      pi * 0.15,
+      pi * 0.70,
       false,
-      arcPaint,
-    );
+      smilePaint,
+    )
+    ;
   }
 
+  void _drawHeart(Canvas canvas, Offset c) {
+    final w = 200.0;
+    final h = 180.0;
+    final path = Path()
+      ..moveTo(c.dx, c.dy + h * 0.30)
+      ..cubicTo(
+        c.dx + w * 0.50, c.dy + h * 0.05,
+        c.dx + w * 0.50, c.dy - h * 0.55,
+        c.dx, c.dy - h * 0.30,
+      )
+      ..cubicTo(
+        c.dx - w * 0.50, c.dy - h * 0.55,
+        c.dx - w * 0.50, c.dy + h * 0.05,
+        c.dx, c.dy + h * 0.30,
+      )
+      ..close();
+
+    final bounds = path.getBounds();
+    final fill = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFF5252), Color(0xFFFF8A80)],
+      ).createShader(bounds);
+    canvas.drawPath(path, fill);
+
+    final stroke = Paint()
+      ..color = Colors.red.shade900
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(path, stroke);
+  }
+
+  double _lerp(double a, double b, double t) => a + (b - a) * t;
+
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant EmojiPainter oldDelegate) => oldDelegate.kind != kind;
 }
